@@ -1,5 +1,5 @@
 """Bill agent: saves a daily snapshot of recently updated bills from Congress.gov."""
-import csv, datetime, json, os, urllib.parse, urllib.request
+import csv, datetime, json, os, urllib.error, urllib.parse, urllib.request
 
 FIELDS = ["date_saved", "congress", "bill", "title", "sponsor", "sponsor_party",
           "cosponsors_d", "cosponsors_r", "cosponsors_other", "committees",
@@ -7,9 +7,15 @@ FIELDS = ["date_saved", "congress", "bill", "title", "sponsor", "sponsor_party",
 
 def get(path, **params):
     url = f"https://api.congress.gov/v3/{path}?" + urllib.parse.urlencode({"format": "json", **params})
-    req = urllib.request.Request(url, headers={"X-Api-Key": os.environ["CONGRESS_API_KEY"]})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+    req = urllib.request.Request(url, headers={
+        "X-Api-Key": os.environ["CONGRESS_API_KEY"].strip(),
+        "User-Agent": "bill-tracker/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        reason = e.read(500).decode("utf-8", "replace")
+        raise SystemExit(f"Congress.gov refused the request ({e.code}): {reason}")
 
 def all_cosponsors(path):
     found, offset = [], 0
