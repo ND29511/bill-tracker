@@ -3,7 +3,8 @@ import csv, datetime, json, os, urllib.error, urllib.parse, urllib.request
 
 FIELDS = ["date_saved", "congress", "bill", "title", "sponsor", "sponsor_party",
           "cosponsors_d", "cosponsors_r", "cosponsors_other", "committees",
-          "latest_action_date", "latest_action", "became_law"]
+          "latest_action_date", "latest_action", "became_law",
+          "passed_house", "passed_senate"]
 
 def get(path, **params):
     url = f"https://api.congress.gov/v3/{path}?" + urllib.parse.urlencode({"format": "json", **params})
@@ -26,39 +27,61 @@ def all_cosponsors(path):
         if not page.get("pagination", {}).get("next"):
             return found
 
-def main(limit=50):
-    today = datetime.date.today()
-    # A new Congress starts on January 3 of each odd year.
-    congress = ((today - datetime.timedelta(days=2)).year - 1789) // 2 + 1
-    rows = []
-    for item in get(f"bill/{congress}", limit=limit, sort="updateDate desc")["bills"]:
-        path = f"bill/{congress}/{item['type'].lower()}/{item['number']}"
-        bill = get(path)["bill"]
-        sponsor = (bill.get("sponsors") or [{}])[0]
-        parties = [c.get("party") for c in all_cosponsors(path)]
-        committees = get(path + "/committees").get("committees", [])
-        action = bill.get("latestAction", {})
-        rows.append({
-            "date_saved": today.isoformat(), "congress": congress,
-            "bill": f"{item['type']} {item['number']}", "title": bill.get("title", ""),
-            "sponsor": sponsor.get("fullName", ""), "sponsor_party": sponsor.get("party", ""),
-            "cosponsors_d": parties.count("D"), "cosponsors_r": parties.count("R"),
-            "cosponsors_other": len(parties) - parties.count("D") - parties.count("R"),
-            "committees": "; ".join(c.get("name", "") for c in committees),
-            "latest_action_date": action.get("actionDate", ""), "latest_action": action.get("text", ""),
-            "became_law": "yes" if bill.get("laws") else "no"})
+def passed(actions, chamber, became_law):
+    """True if the official action list shows this chamber passed the bill."""
+    other = "Senate" if chamber == "House" else "House"
+    marks = [f"Passed/agreed to in {chamber}", f"Passed {chamber}", f"Received in the {other}"]
+    if chamber == "House":
+        marks.append("On passage Passed")
+    return became_law or any(m in a.get("text", "") for a in actions for m in marks)
 
-    # Keep every day's snapshot: this history is the training data later.
-    old = []
-    if os.path.exists("data/history.csv"):
-        with open("data/history.csv", newline="", encoding="utf-8") as f:
-            old = [r for r in csv.DictReader(f) if r["date_saved"] != today.isoformat()]
+def bill_row(congress, kind, number):
+    path = f"bill/{congress}/{kind.lower()}/{number}"
+    bill = get(path)["bill"]
+    sponsor = (bill.get("sponsors") or [{}])[0]
+    parties = [c.get("party") for c in all_cosponsors(path)]
+    committees = get(path + "/committees").get("committees", [])
+    actions = get(path + "/actions", limit=250).get("actions", [])
+    action = bill.get("latestAction", {})
+    law = bool(bill.get("laws"))
+    return {
+        "date_saved": datetime.date.today().isoformat(), "congress": congress,
+        "bill": f"{kind} {number}", "title": bill.get("title", ""),
+        "sponsor": sponsor.get("fullName", ""), "sponsor_party": sponsor.get("party", ""),
+        "cosponsors_d": parties.count("D"), "cosponsors_r": parties.count("R"),
+        "cosponsors_other": len(parties) - parties.count("D") - parties.count("R"),
+        "committees": "; ".join(c.get("name", "") for c in committees),
+        "latest_action_date": action.get("actionDate", ""), "latest_action": action.get("text", ""),
+        "became_law": "yes" if law else "no",
+        "passed_house": "yes" if passed(actions, "House", law) else "no",
+        "passed_senate": "yes" if passed(actions, "Senate", law) else "no"}
+
+def current_congress():
+    # A new Congress starts on January 3 of each odd year.
+    return ((datetime.date.today() - datetime.timedelta(days=2)).year - 1789) // 2 + 1
+
+def load():
+    if not os.path.exists("data/history.csv"):
+        return []
+    with open("data/history.csv", newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+def save(rows):
+    """Add rows to the history. Only the same bill saved on the same day is replaced."""
+    key = lambda r: (r["date_saved"], str(r["congress"]), r["bill"])
+    new = {key(r) for r in rows}
+    old = [r for r in load() if key(r) not in new]
     os.makedirs("data", exist_ok=True)
     with open("data/history.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, FIELDS)
         w.writeheader()
         w.writerows(old + rows)
     print(f"Saved {len(rows)} bills.")
+
+def main(limit=50):
+    congress = current_congress()
+    items = get(f"bill/{congress}", limit=limit, sort="updateDate desc")["bills"]
+    save([bill_row(congress, i["type"], i["number"]) for i in items])
 
 if __name__ == "__main__":
     main()
