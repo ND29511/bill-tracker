@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bill Walkthrough</title>
+<meta name="claude:search" content="A clickable bill tracker with a snapshot of real bills from Congress.gov. Pick a bill and see where it is on a miniature map of Congress and the White House.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;--bg:#eef1f8;--fg:#141a33;--card:#fff;--mut:#4b5270;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1327;--fg:#eef0fb;--card:#1b2140;--mut:#b6bcdc;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1327;--fg:#eef0fb;--card:#1b2140;--mut:#b6bcdc;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{margin:0;font-size:24px}p{margin:6px 0;color:var(--mut)}
+#view{height:380px;overflow:hidden;position:relative;perspective:1200px;border-radius:20px;background:#27305c;margin:12px 0}
+#world{position:absolute;left:50%;top:55%;transform-origin:0 0;transition:transform 1.3s ease-in-out}
+#board{position:relative;width:900px;height:640px;background:#3d8f86;border-radius:30px;box-shadow:0 26px 0 #1f524d}
+.room,#bill{position:absolute}
+.room{width:220px;height:170px;background:#f6e7c8;border-radius:14px;box-shadow:0 16px 0 #b9975f;color:#3a2a10;text-align:center;font-weight:800;font-size:18px;padding-top:10px;box-sizing:border-box;cursor:pointer;border:0;font-family:inherit}
+.room span{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:14px}
+.room i{width:11px;height:11px;border-radius:50%;background:#2455c3}.room i.r{background:#c2410c}.room i.n{background:#8a7b5c}
+#path{position:absolute;inset:0}
+#bill{width:74px;font-size:12px;text-align:center;height:66px;background:#fff;border:4px solid #141a33;border-radius:6px;color:#141a33;font-weight:900;display:grid;place-items:center;transition:left 1.3s,top 1.3s;box-shadow:0 12px 0 #0004}
+#card{background:var(--card);border-radius:18px;padding:16px}
+#card b{font-size:19px}
+nav{display:flex;gap:8px;margin-top:12px}
+nav button{flex:1;min-height:48px;border:0;border-radius:12px;background:#4053c9;color:#fff;font-size:15px;font-weight:700}
+.deco{position:absolute;pointer-events:none}
+.tree{width:44px;height:44px;border-radius:50%;background:#8fd16a;box-shadow:inset -8px -8px 0 #5a9e45,0 14px 0 -16px #5b3b22,0 22px 8px -8px #0005}
+.tree:after{content:'';position:absolute;left:18px;top:42px;width:8px;height:16px;background:#6b4527}
+.dome{width:90px;height:62px;border-radius:90px 90px 0 0;background:#fff;box-shadow:inset -14px 0 0 #cfd3e6}
+.dome:before{content:'';position:absolute;left:40px;top:-22px;width:10px;height:24px;background:#fff}
+.base,.house{width:150px;height:52px;background:repeating-linear-gradient(90deg,#fff 0 12px,#aab0c8 12px 20px);border-top:10px solid #fff;border-bottom:10px solid #e4e6f1;box-shadow:0 12px 6px #0004}
+.house:before{content:'';position:absolute;left:30px;top:-42px;border:45px solid transparent;border-top:0;border-bottom:32px solid #fff}
+.row{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
+meter{width:100%;height:12px}
+@media(prefers-reduced-motion:reduce){#world,#bill{transition:none}}
+select{display:block;width:100%;min-height:48px;font-size:16px;margin-top:4px;border-radius:12px;background:var(--card);color:var(--fg);padding:0 10px}
+.room small{display:block;margin-top:34px;font-size:15px}
+</style></head><body><main>
+<h1>Bill tracker</h1><p><span id="status">Loading your bills...</span></p><label for="pick">Pick a bill</label><select id="pick"></select>
+<div id="view"><div id="world"><div id="board">
+<svg id="path" viewBox="0 0 900 640" aria-hidden="true"><polyline points="150,140 450,140 750,140 750,480 450,480 150,480" fill="none" stroke="#ffd166" stroke-width="18" stroke-dasharray="26 14"/></svg>
+<div id="bill">BILL</div></div></div></div>
+<div id="card" aria-live="polite"></div>
+<nav><button id="back">Back</button><button id="map">Whole map</button><button id="next">Next room</button></nav>
+</main><script>
+function parseCSV(s){const out=[];let row=[],f='',q=false;
+for(let n=0;n<s.length;n++){const c=s[n];
+if(q){if(c==='"'){if(s[n+1]==='"'){f+='"';n++}else q=false}else f+=c}
+else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+else if(c==='\n'){row.push(f.replace(/\r$/,''));out.push(row);row=[];f=''}else f+=c}
+const head=out.shift();return out.map(r=>Object.fromEntries(head.map((k,n)=>[k,r[n]||''])))}
+async function start(){
+const local=['localhost','127.0.0.1'].includes(location.hostname);
+const res=await fetch(local?'data/history.csv':'https://raw.githubusercontent.com/ND29511/bill-tracker/main/data/history.csv',{cache:'no-store'});
+if(!res.ok)throw new Error(res.status);
+const latest=new Map();parseCSV(await res.text()).forEach(r=>latest.set(r.congress+' '+r.bill,r));
+const B=[...latest.values()];
+const newest=B.map(b=>b.date_saved).sort().pop();
+document.getElementById('status').textContent=B.length+' real bills from Congress.gov. Last updated '+newest+'. No grades yet.';
+const R=[['Intro Desk',150,140],['Committee',450,140],['House Floor',750,140],['Senate Floor',750,480],['White House',450,480],['Law Library',150,480]];
+const $=id=>document.getElementById(id),board=$('board');
+const yes=v=>v==='yes';
+function where(b){const t=b.latest_action;
+if(yes(b.became_law))return 5;
+if(/Presented to President|veto/i.test(t))return 4;
+if(yes(b.passed_house)&&!yes(b.passed_senate))return 3;
+if(yes(b.passed_senate)&&!yes(b.passed_house))return 2;
+if(yes(b.passed_house)&&yes(b.passed_senate))return b.bill.startsWith('HR')?3:2;
+if(/Referred to|Committee|Subcommittee/.test(t)&&!/Calendar|Reported/.test(t))return 1;
+if(/Calendar|Reported|discharged/i.test(t))return b.bill.startsWith('HR')?2:3;
+return 0}
+B.sort((a,b)=>where(b)-where(a));
+let cur=0,i=where(B[0]),whole=false;
+const add=(c,x,y)=>{const e=document.createElement('div');e.className='deco '+c;e.style.left=x+'px';e.style.top=y+'px';e.setAttribute('aria-hidden','true');board.insertBefore(e,$('bill'))};
+[[20,20],[280,40],[580,30],[840,40],[30,280],[110,320],[200,270],[290,330],[580,300],[850,290],[30,570],[290,575],[590,570],[840,565]].forEach(p=>add('tree',...p));
+add('dome',705,262);add('base',675,324);add('house',375,315);
+R.forEach((r,n)=>{const e=document.createElement('button');e.className='room';e.style.left=r[1]-110+'px';e.style.top=r[2]-85+'px';e.textContent=r[0];const c=document.createElement('small');c.textContent=B.filter(b=>where(b)===n).length+' bills here';e.append(c);e.onclick=()=>{i=n;whole=false;draw()};board.insertBefore(e,$('bill'))});
+B.forEach((b,n)=>$('pick').add(new Option(b.bill+' - '+b.title,n)));
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;$('card').append(e)};
+function draw(){const b=B[cur],here=where(b),r=R[i],w=$('view').clientWidth,x=whole?450:r[1],y=whole?320:r[2],k=whole?w/1000:Math.min(1.4,w/290);
+$('world').style.transform=`rotateX(42deg) scale(${k}) translate(${-x}px,${-y}px)`;
+$('bill').style.left=R[here][1]+55+'px';$('bill').style.top=R[here][2]+20+'px';$('bill').textContent=b.bill;
+$('card').textContent='';
+el('b',b.bill+': '+b.title);
+const now=new Date(Date.now()-(2*24+17)*3600000),current=Math.floor((now.getUTCFullYear()-1789)/2)+1;
+if(+b.congress<current&&!yes(b.became_law)&&here!==4)el('p','Expired: its Congress has ended.');
+el('p','Last checked: '+b.date_saved);
+if(yes(b.passed_house)&&!yes(b.passed_senate))el('p','Passed the House. Waiting on the Senate.');
+if(yes(b.passed_senate)&&!yes(b.passed_house))el('p','Passed the Senate. Waiting on the House.');
+el('p','Now: '+R[here][0]+(i===here?'':' (you are looking at '+R[i][0]+')'));
+el('p','Latest action ('+b.latest_action_date+'): '+b.latest_action);
+el('p','Passed House: '+b.passed_house+' | Passed Senate: '+b.passed_senate+' | Law: '+b.became_law);
+el('p','Sponsor: '+b.sponsor);
+el('p','Cosponsors: '+b.cosponsors_d+' Democrat, '+b.cosponsors_r+' Republican, '+b.cosponsors_other+' other');
+el('p','Committees: '+(b.committees||'none listed'));
+$('back').disabled=!i;$('next').disabled=i===5}
+$('pick').onchange=e=>{cur=+e.target.value;i=where(B[cur]);whole=false;draw()};
+$('back').onclick=()=>{i=Math.max(0,i-1);whole=false;draw()};
+$('next').onclick=()=>{i=Math.min(5,i+1);whole=false;draw()};
+$('map').onclick=()=>{whole=true;draw()};
+onresize=draw;draw();
+}
+start().catch(()=>{document.getElementById('status').textContent='Could not load the bill data. Refresh to try again.'});
+</script></body></html>
