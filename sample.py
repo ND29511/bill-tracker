@@ -1,4 +1,4 @@
-"""Repair tool: completes older rows with missing fields."""
+"""Repair tool: completes older rows that are missing fields."""
 import collect
 
 def main():
