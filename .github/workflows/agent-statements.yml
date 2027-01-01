@@ -1,0 +1,20 @@
+name: Statements agent
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 agents/statements.py
+        env:
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+      - run: |
+          git config user.name "statements-agent"
+          git config user.email "statements-agent@users.noreply.github.com"
+          git add data/statements.csv
+          git diff --cached --quiet || git commit -m "Statements agent: new data"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 10; done; exit 1
