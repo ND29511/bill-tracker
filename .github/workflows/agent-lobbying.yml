@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 agents/lobbying.py
         env:
-          LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
+          LDA_API_KEY: ${{ secrets.LDA_API_KEY || secrets.LDA_API || secrets.LAD_API }}
       - run: |
           git config user.name "lobbying-agent"
           git config user.email "lobbying-agent@users.noreply.github.com"

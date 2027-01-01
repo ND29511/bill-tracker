@@ -11,5 +11,5 @@ jobs:
       - run: python3 check_keys.py
         env:
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
-          LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
-          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          LDA_API_KEY: ${{ secrets.LDA_API_KEY || secrets.LDA_API || secrets.LAD_API }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY || secrets.CENSUS_API }}
