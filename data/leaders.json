@@ -1,0 +1,361 @@
+{
+ "saved": "2026-12-31",
+ "chairs": {
+  "House": {
+   "Agriculture": {
+    "name": "Glenn Thompson",
+    "last": "Thompson",
+    "party": "R",
+    "state": "PA"
+   },
+   "Appropriations": {
+    "name": "Tom Cole",
+    "last": "Cole",
+    "party": "R",
+    "state": "OK"
+   },
+   "Armed Services": {
+    "name": "Mike Rogers",
+    "last": "Rogers",
+    "party": "R",
+    "state": "AL"
+   },
+   "Financial Services": {
+    "name": "J. French Hill",
+    "last": "Hill",
+    "party": "R",
+    "state": "AR"
+   },
+   "Budget": {
+    "name": "Jodey C. Arrington",
+    "last": "Arrington",
+    "party": "R",
+    "state": "TX"
+   },
+   "Education and Workforce": {
+    "name": "Tim Walberg",
+    "last": "Walberg",
+    "party": "R",
+    "state": "MI"
+   },
+   "Foreign Affairs": {
+    "name": "Brian J. Mast",
+    "last": "Mast",
+    "party": "R",
+    "state": "FL"
+   },
+   "Oversight and Government Reform": {
+    "name": "James Comer",
+    "last": "Comer",
+    "party": "R",
+    "state": "KY"
+   },
+   "Administration": {
+    "name": "Bryan Steil",
+    "last": "Steil",
+    "party": "R",
+    "state": "WI"
+   },
+   "Homeland Security": {
+    "name": "Andrew R. Garbarino",
+    "last": "Garbarino",
+    "party": "R",
+    "state": "NY"
+   },
+   "Energy and Commerce": {
+    "name": "Brett Guthrie",
+    "last": "Guthrie",
+    "party": "R",
+    "state": "KY"
+   },
+   "Natural Resources": {
+    "name": "Bruce Westerman",
+    "last": "Westerman",
+    "party": "R",
+    "state": "AR"
+   },
+   "Permanent Select on Intelligence": {
+    "name": "Eric A. \"Rick\" Crawford",
+    "last": "Crawford",
+    "party": "R",
+    "state": "AR"
+   },
+   "Judiciary": {
+    "name": "Jim Jordan",
+    "last": "Jordan",
+    "party": "R",
+    "state": "OH"
+   },
+   "Transportation and Infrastructure": {
+    "name": "Sam Graves",
+    "last": "Graves",
+    "party": "R",
+    "state": "MO"
+   },
+   "Rules": {
+    "name": "Virginia Foxx",
+    "last": "Foxx",
+    "party": "R",
+    "state": "NC"
+   },
+   "Small Business": {
+    "name": "Roger Williams",
+    "last": "Williams",
+    "party": "R",
+    "state": "TX"
+   },
+   "Ethics": {
+    "name": "Michael Guest",
+    "last": "Guest",
+    "party": "R",
+    "state": "MS"
+   },
+   "Science, Space, and Technology": {
+    "name": "Brian Babin",
+    "last": "Babin",
+    "party": "R",
+    "state": "TX"
+   },
+   "Veterans' Affairs": {
+    "name": "Mike Bost",
+    "last": "Bost",
+    "party": "R",
+    "state": "IL"
+   },
+   "Ways and Means": {
+    "name": "Jason Smith",
+    "last": "Smith",
+    "party": "R",
+    "state": "MO"
+   },
+   "Select on the Strategic Competition Between the United States and the Chinese Communist Party": {
+    "name": "John R. Moolenaar",
+    "last": "Moolenaar",
+    "party": "R",
+    "state": "MI"
+   },
+   "Select Subcommittee to Investigate the Remaining Questions Surrounding January 6, 2021": {
+    "name": "Barry Loudermilk",
+    "last": "Loudermilk",
+    "party": "R",
+    "state": "GA"
+   }
+  },
+  "Senate": {
+   "United States Caucus on International Narcotics Control": {
+    "name": "John Cornyn",
+    "last": "Cornyn",
+    "party": "R",
+    "state": "TX"
+   },
+   "Select on Ethics": {
+    "name": "James Lankford",
+    "last": "Lankford",
+    "party": "R",
+    "state": "OK"
+   },
+   "Indian Affairs": {
+    "name": "Lisa Murkowski",
+    "last": "Murkowski",
+    "party": "R",
+    "state": "AK"
+   },
+   "Select on Intelligence": {
+    "name": "Tom Cotton",
+    "last": "Cotton",
+    "party": "R",
+    "state": "AR"
+   },
+   "Special on Aging": {
+    "name": "Rick Scott",
+    "last": "Scott",
+    "party": "R",
+    "state": "FL"
+   },
+   "Agriculture, Nutrition, and Forestry": {
+    "name": "John Boozman",
+    "last": "Boozman",
+    "party": "R",
+    "state": "AR"
+   },
+   "Appropriations": {
+    "name": "Susan M. Collins",
+    "last": "Collins",
+    "party": "R",
+    "state": "ME"
+   },
+   "Armed Services": {
+    "name": "Roger F. Wicker",
+    "last": "Wicker",
+    "party": "R",
+    "state": "MS"
+   },
+   "Banking, Housing, and Urban Affairs": {
+    "name": "Tim Scott",
+    "last": "Scott",
+    "party": "R",
+    "state": "SC"
+   },
+   "Budget": {
+    "name": "Ron Johnson",
+    "last": "Johnson",
+    "party": "R",
+    "state": "WI"
+   },
+   "Commerce, Science, and Transportation": {
+    "name": "Ted Cruz",
+    "last": "Cruz",
+    "party": "R",
+    "state": "TX"
+   },
+   "Energy and Natural Resources": {
+    "name": "Mike Lee",
+    "last": "Lee",
+    "party": "R",
+    "state": "UT"
+   },
+   "Environment and Public Works": {
+    "name": "Shelley Moore Capito",
+    "last": "Capito",
+    "party": "R",
+    "state": "WV"
+   },
+   "Finance": {
+    "name": "Mike Crapo",
+    "last": "Crapo",
+    "party": "R",
+    "state": "ID"
+   },
+   "Foreign Relations": {
+    "name": "James E. Risch",
+    "last": "Risch",
+    "party": "R",
+    "state": "ID"
+   },
+   "Homeland Security and Governmental Affairs": {
+    "name": "Rand Paul",
+    "last": "Paul",
+    "party": "R",
+    "state": "KY"
+   },
+   "Health, Education, Labor, and Pensions": {
+    "name": "Bill Cassidy",
+    "last": "Cassidy",
+    "party": "R",
+    "state": "LA"
+   },
+   "Judiciary": {
+    "name": "Chuck Grassley",
+    "last": "Grassley",
+    "party": "R",
+    "state": "IA"
+   },
+   "Rules and Administration": {
+    "name": "Mitch McConnell",
+    "last": "McConnell",
+    "party": "R",
+    "state": "KY"
+   },
+   "Small Business and Entrepreneurship": {
+    "name": "Joni Ernst",
+    "last": "Ernst",
+    "party": "R",
+    "state": "IA"
+   },
+   "Veterans' Affairs": {
+    "name": "Jerry Moran",
+    "last": "Moran",
+    "party": "R",
+    "state": "KS"
+   }
+  }
+ },
+ "leaders": {
+  "House": [
+   {
+    "name": "Steve Scalise",
+    "last": "Scalise",
+    "party": "R",
+    "state": "LA",
+    "title": "House Majority Leader"
+   },
+   {
+    "name": "Hakeem S. Jeffries",
+    "last": "Jeffries",
+    "party": "D",
+    "state": "NY",
+    "title": "House Minority Leader"
+   },
+   {
+    "name": "Katherine M. Clark",
+    "last": "Clark",
+    "party": "D",
+    "state": "MA",
+    "title": "House Minority Whip"
+   },
+   {
+    "name": "Tom Emmer",
+    "last": "Emmer",
+    "party": "R",
+    "state": "MN",
+    "title": "House Majority Whip"
+   },
+   {
+    "name": "Mike Johnson",
+    "last": "Johnson",
+    "party": "R",
+    "state": "LA",
+    "title": "Speaker of the House"
+   },
+   {
+    "name": "Joe Neguse",
+    "last": "Neguse",
+    "party": "D",
+    "state": "CO",
+    "title": "Assistant House Minority Leader"
+   }
+  ],
+  "Senate": [
+   {
+    "name": "John Barrasso",
+    "last": "Barrasso",
+    "party": "R",
+    "state": "WY",
+    "title": "Senate Majority Whip"
+   },
+   {
+    "name": "Richard J. Durbin",
+    "last": "Durbin",
+    "party": "D",
+    "state": "IL",
+    "title": "Senate Minority Whip"
+   },
+   {
+    "name": "Charles E. Schumer",
+    "last": "Schumer",
+    "party": "D",
+    "state": "NY",
+    "title": "Senate Minority Leader"
+   },
+   {
+    "name": "John Thune",
+    "last": "Thune",
+    "party": "R",
+    "state": "SD",
+    "title": "Senate Majority Leader"
+   }
+  ]
+ },
+ "seats": {
+  "House": {
+   "R": 217,
+   "D": 213,
+   "I": 1
+  },
+  "Senate": {
+   "D": 46,
+   "I": 2,
+   "R": 52
+  }
+ }
+}

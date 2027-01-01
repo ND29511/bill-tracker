@@ -2,8 +2,8 @@
 import collect
 
 def main():
-    """Fill in bills saved before the passed_house and passed_senate fields existed."""
-    missing = [r for r in collect.load() if not r.get("passed_house")]
+    """Fill in bills saved before committees were split by chamber."""
+    missing = [r for r in collect.load() if r.get("committees") and not (r.get("house_committees") or r.get("senate_committees"))]
     collect.save([collect.bill_row(r["congress"], *r["bill"].split()) for r in missing])
 
 if __name__ == "__main__":

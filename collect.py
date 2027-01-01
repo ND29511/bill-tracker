@@ -4,7 +4,8 @@ import csv, datetime, json, os, urllib.error, urllib.parse, urllib.request
 FIELDS = ["date_saved", "congress", "bill", "title", "sponsor", "sponsor_party",
           "cosponsors_d", "cosponsors_r", "cosponsors_other", "committees",
           "latest_action_date", "latest_action", "became_law",
-          "passed_house", "passed_senate"]
+          "passed_house", "passed_senate",
+          "house_committees", "senate_committees"]
 
 def get(path, **params):
     url = f"https://api.congress.gov/v3/{path}?" + urllib.parse.urlencode({"format": "json", **params})
@@ -51,6 +52,8 @@ def bill_row(congress, kind, number):
         "cosponsors_d": parties.count("D"), "cosponsors_r": parties.count("R"),
         "cosponsors_other": len(parties) - parties.count("D") - parties.count("R"),
         "committees": "; ".join(c.get("name", "") for c in committees),
+        "house_committees": "; ".join(c.get("name", "") for c in committees if c.get("chamber") == "House"),
+        "senate_committees": "; ".join(c.get("name", "") for c in committees if c.get("chamber") == "Senate"),
         "latest_action_date": action.get("actionDate", ""), "latest_action": action.get("text", ""),
         "became_law": "yes" if law else "no",
         "passed_house": "yes" if passed(actions, "House", law) else "no",
