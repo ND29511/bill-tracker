@@ -17,7 +17,7 @@ def main():
         raise SystemExit("CENSUS_API_KEY is missing or blank in GitHub Secrets.")
     base = f"https://api.census.gov/data/{YEAR}/acs/acs5/profile"
     for name, code, words in WANT:
-        label = fetch(f"{base}/variables/{code}.json")["label"]
+        label = fetch(f"{base}/variables/{code}.json", {"key": k})["label"]
         if not all(w.lower() in label.lower() for w in words):
             raise SystemExit(f"{code} is not {name} in {YEAR}. Census calls it: {label}")
     table = fetch(base, {"get": "NAME," + ",".join(c for _, c, _ in WANT), "for": "congressional district:*", "key": k})
