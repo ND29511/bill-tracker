@@ -41,6 +41,7 @@ def main():
                     break
                 page += 1
         rows += found.values()
+        print(f"{b['bill']}: {len(found)} reports", flush=True)
     write("lobbying.csv", FIELDS, rows)
     print(f"Saved {len(rows)} reports. {len({r['bill'] for r in rows})} of {len(tracked)} bills were named in at least one.")
 
