@@ -2,7 +2,7 @@
 import json, os, re, urllib.error, urllib.parse, urllib.request
 
 def key(name):
-    return os.environ.get(name, "").strip()
+    return os.environ.get(name, "").strip(" .,;:'\"<>()[]\n\t")
 
 # source, secret name, address, how the key is sent
 CHECKS = [

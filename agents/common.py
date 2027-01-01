@@ -5,7 +5,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TODAY = datetime.date.today().isoformat()
 
 def key(name):
-    return os.environ.get(name, "").strip()
+    k = os.environ.get(name, "").strip()
+    if name == "CENSUS_API_KEY":  # always 40 characters; drop stray punctuation picked up when pasting
+        k = k.strip(" .,;:'\"<>()[]")
+    return k
 
 def fetch(url, params=None, headers=None, body=None, tries=5):
     """Get JSON, waiting and retrying when a site is busy. Errors never show the address, because it can hold a key."""
