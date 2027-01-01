@@ -1,5 +1,5 @@
 """Checks that each saved key works. Makes one small request per source and saves nothing."""
-import json, os, urllib.error, urllib.parse, urllib.request
+import json, os, re, urllib.error, urllib.parse, urllib.request
 
 def key(name):
     return os.environ.get(name, "").strip()
@@ -27,13 +27,16 @@ def check(secret, url, how):
         url += "&key=" + urllib.parse.quote(k, safe="")
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
-            json.load(r)
+            text = r.read().decode("utf-8", "replace")
+        json.loads(text)
         return "WORKS"
     except urllib.error.HTTPError as e:
         why = {401: "key refused", 403: "key refused", 429: "too many requests, try later"}.get(e.code, "site error")
         return f"FAILED: {why} ({e.code})"
     except ValueError:  # Census answers a bad key with a web page, not data
-        return "FAILED: no data came back, so the key may not be active yet"
+        said = " ".join(re.sub(r"<(style|script).*?</\1>|<[^>]+>", " ", text, flags=re.S | re.I).split()).replace(k, "[key]")[:160]
+        shape = "looks right" if re.fullmatch(r"[0-9a-f]{40}", k) else f"looks wrong: expected 40 letters and numbers, found {len(k)} characters"
+        return f"FAILED: key format {shape}. Site said: {said}"
     except Exception as e:  # never print the address, because it can hold a key
         return f"FAILED: could not connect ({type(e).__name__})"
 
